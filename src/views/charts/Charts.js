@@ -41,15 +41,16 @@ const Charts = () => {
           <CCardBody>
             <CChartBar
               data={{
-                labels: [ 'November', 'December', 'January', 'February', 'March','April','May','June', 'July', 'August', 'September', 'October','November'],
+                labels: [ 'November', 'December', 'January', 'February', 'March','April','May','June', 'July', 'August', 'September', 'October','November','December'],
                 datasets: [
                   {
                     label: 'Amount',
                     
                     backgroundColor: '#f87979',
-                    data: [ 32804,78470, 56994, 62894,308098, 287448,268450, 336064, 233640,157648, 175348,692660 ,oct],
+                    data: [ 32804,78470, 56994, 62894,308098, 287448,268450, 336064, 233640,157648, 175348,692660 ,808772,oct],
                   },
                 ],
+                // 2690518
               }}
               labels="months"
             />
