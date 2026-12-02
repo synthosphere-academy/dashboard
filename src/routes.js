@@ -42,6 +42,7 @@ const Couponcode = React.lazy(() => import('./components/Couponcode'))
 // const Allpaymentverify = React.lazy(() => import('./components/P2P/Allpaymentverify'))
 // const Allpaymentdone = React.lazy(() => import('./components/P2P/Allpaymentdone'))
 const Supporchat = React.lazy(() => import('./components/Supporchat'))
+const Directrefferal = React.lazy(() => import('./components/User/Directrefferal'))
 const routes = [
   { path: '/', exact: true, name: 'Home' },
   { path: '/dashboard', name: 'Dashboard', element: Dashboard },
@@ -85,7 +86,8 @@ const routes = [
   // { path: '/P2pmatching', name: 'P2pmatching', element: P2pmatching },
   // { path: '/allpaymentverify', name: 'All Payment Verify', element: Allpaymentverify },
   // { path: '/allpaymentdone', name: 'All Verified Payments', element: Allpaymentdone },
-  { path: '/supportchat', name: 'Support Chat', element: Supporchat }
+  { path: '/supportchat', name: 'Support Chat', element: Supporchat },
+  { path: '/directreferral', name: 'TOUR & EVENT ACHIEVERS', element: Directrefferal }
 ]
 export default routes
 

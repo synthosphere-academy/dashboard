@@ -59,6 +59,12 @@ const _nav = [
     icon: <CIcon icon={cilNotes} customClassName="nav-icon" />,
   },
   {
+    component: CNavItem,
+    name: 'TOUR & EVENT ACHIEVERS',
+    to: '/directreferral',
+    icon: <CIcon icon={cilNotes} customClassName="nav-icon" />,
+  },
+  {
     component: CNavTitle,
     name: 'Payout',
   },
@@ -143,7 +149,7 @@ const _nav = [
     name: 'Coupon Code',
     to: '/couponcode',
      icon: <CIcon icon={cilNotes} customClassName="nav-icon" />,
-  }
+  },
   // {
   //   component: CNavTitle,
   //   name: 'P2P System',
@@ -175,8 +181,6 @@ const _nav = [
   //   icon: <CIcon icon={cilNotes} customClassName="nav-icon" />,
   // },
   // {
-
-  
   //   component: CNavItem,
   //   name: 'All Verified Payments',
   //   to: '/allpaymentdone',
