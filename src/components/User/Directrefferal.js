@@ -19,26 +19,84 @@ const Directrefferal = () => {
     "Master Course",
   ];
 
-  // Purchase date check
-  const isDecemberDate = (date) => {
-    if (!date) return false;
+  // Current time
+  const now = new Date();
 
-    const parsedDate = new Date(date);
+  // Parse purchase date (DD/MM/YYYY, hh:mm:ss am/pm)
+  const parsePurchaseDate = (date) => {
+    if (!date) return null;
+
+    const match = String(date).match(
+      /^(\d{1,2})\/(\d{1,2})\/(\d{4}),?\s*(\d{1,2}):(\d{2}):(\d{2})\s*(am|pm)$/i
+    );
+
+    if (match) {
+      const [
+        ,
+        day,
+        month,
+        year,
+        hour,
+        minute,
+        second,
+        meridiem,
+      ] = match;
+
+      let hours = Number(hour);
+
+      if (meridiem.toLowerCase() === "pm" && hours !== 12) {
+        hours += 12;
+      }
+
+      if (meridiem.toLowerCase() === "am" && hours === 12) {
+        hours = 0;
+      }
+
+      const parsed = new Date(
+        Number(year),
+        Number(month) - 1,
+        Number(day),
+        hours,
+        Number(minute),
+        Number(second)
+      );
+
+      // Validate actual date
+      if (
+        parsed.getFullYear() !== Number(year) ||
+        parsed.getMonth() !== Number(month) - 1 ||
+        parsed.getDate() !== Number(day)
+      ) {
+        return null;
+      }
+
+      return parsed;
+    }
+
+    // Support ISO date format also
+    const parsed = new Date(date);
+
+    return isNaN(parsed.getTime()) ? null : parsed;
+  };
+
+  // December date + future date validation
+  const isDecemberDate = (date) => {
+    const parsedDate = parsePurchaseDate(date);
+
+    if (!parsedDate) return false;
 
     return (
-      !isNaN(parsedDate.getTime()) &&
       parsedDate >= startDate &&
-      parsedDate < endDate
+      parsedDate < endDate &&
+      parsedDate <= new Date()
     );
   };
 
-  // Format date
+  // Format purchase date
   const formatDate = (date) => {
-    if (!date) return "-";
+    const parsedDate = parsePurchaseDate(date);
 
-    const parsedDate = new Date(date);
-
-    if (isNaN(parsedDate.getTime())) return date;
+    if (!parsedDate) return "-";
 
     return parsedDate.toLocaleDateString("en-GB", {
       timeZone: "Asia/Kolkata",
@@ -61,7 +119,7 @@ const Directrefferal = () => {
 
       const allUsers = res.data.data || [];
 
-      // User lookup
+      // User lookup by userId
       const userMap = new Map(
         allUsers.map((user) => [user.userId, user])
       );
@@ -77,13 +135,13 @@ const Directrefferal = () => {
         const purchaseDetails = [];
         const purchasedReferralIds = new Set();
 
-        // Check direct referrals
+        // Check direct referrals only
         referredIds.forEach((referralId) => {
           const referralUser = userMap.get(referralId);
 
           if (!referralUser) return;
 
-          // CourseDetails object or array
+          // CourseDetails can be object or array
           const courseDocs = Array.isArray(referralUser.courseDetails)
             ? referralUser.courseDetails
             : referralUser.courseDetails
@@ -107,26 +165,26 @@ const Directrefferal = () => {
 
               const packageName =
                 purchase.packageName ||
-                purchase.courseName ||
                 courseDoc.packageName ||
-                courseDoc.courseName ||
                 "";
 
-              // Only allowed packages
+              // Allowed package check
               const isAllowedPackage =
                 allowedPackages.includes(packageName);
 
-              // Completed + December + allowed package
+              // Completed + December + Not Future + Allowed Package
               if (
                 purchase.status === "completed" &&
                 isDecemberDate(purchaseDate) &&
                 isAllowedPackage
               ) {
+                const parsedDate = parsePurchaseDate(purchaseDate);
+
                 hasQualifyingPurchase = true;
 
                 purchaseDetails.push({
                   date: formatDate(purchaseDate),
-                  timestamp: new Date(purchaseDate).getTime(),
+                  timestamp: parsedDate.getTime(),
                   courseName: packageName,
                 });
               }
@@ -139,7 +197,7 @@ const Directrefferal = () => {
           }
         });
 
-        // No qualifying purchase = skip sponsor
+        // Skip sponsor without qualifying purchases
         if (purchaseDetails.length === 0) return;
 
         // Sort by purchase date
@@ -171,7 +229,7 @@ const Directrefferal = () => {
   return (
     <div className="container-fluid">
       <h4 className="mb-3">
-        TOUR & EVENT ACHIEVERS (Dec 2026) 
+        TOUR & EVENT ACHIEVERS (Dec 2026)
       </h4>
 
       {loading ? (
